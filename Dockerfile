@@ -40,8 +40,10 @@ RUN apt-get update && \
     npm install -g playwright && \
     ln -sf "$(which fdfind)" /usr/local/bin/fd
 
-# Install Claude Code UI from source (npm registry lags behind GitHub releases)
-RUN git clone --depth 1 https://github.com/siteboon/claudecodeui.git /opt/claude-code-ui && \
+# Install Claude Code UI from source (npm registry lags behind GitHub releases).
+# Pinned to a release: its main branch can fail to build between releases.
+ARG CLAUDE_CODE_UI_REF=v1.37.5
+RUN git clone --depth 1 --branch "$CLAUDE_CODE_UI_REF" https://github.com/siteboon/claudecodeui.git /opt/claude-code-ui && \
     cd /opt/claude-code-ui && \
     npm install && \
     npm run build && \
