@@ -40,16 +40,6 @@ RUN apt-get update && \
     npm install -g playwright && \
     ln -sf "$(which fdfind)" /usr/local/bin/fd
 
-# Install Claude Code UI from source (npm registry lags behind GitHub releases).
-# Pinned to a release: its main branch can fail to build between releases.
-ARG CLAUDE_CODE_UI_REF=v1.37.5
-RUN git clone --depth 1 --branch "$CLAUDE_CODE_UI_REF" https://github.com/siteboon/claudecodeui.git /opt/claude-code-ui && \
-    cd /opt/claude-code-ui && \
-    npm install && \
-    npm run build && \
-    npm prune --production && \
-    npm cache clean --force
-
 # Copy the init scripts and defaults for claude-code setup
 # The --chown=root:root ensures proper ownership for s6 scripts
 # Scripts run from /defaults/ (in image), not /config/ (persistent volume)
@@ -62,7 +52,6 @@ RUN chmod +x /usr/local/bin/browser-helper /usr/local/bin/update-copilot
 # This ensures both base image and custom services run during initialization
 RUN touch /etc/s6-overlay/s6-rc.d/user/contents.d/init-claude-code-config && \
     touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-claude-code-startup && \
-    touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-claude-code-ui && \
     touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-agent-os
 
 # No need to switch user - LinuxServer base handles this
@@ -70,8 +59,8 @@ RUN touch /etc/s6-overlay/s6-rc.d/user/contents.d/init-claude-code-config && \
 # Set environment variables
 ENV DOCKER_HOST="unix:///var/run/docker.sock"
 
-# Expose code-server, Claude Code UI, and Agent-OS ports
-EXPOSE 8443 3001 3011
+# Expose code-server and Agent-OS ports
+EXPOSE 8443 3011
 
 # Volume for docker socket
 VOLUME /var/run/docker.sock

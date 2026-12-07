@@ -6,7 +6,6 @@ A Docker image that enhances the [linuxserver/code-server](https://github.com/li
 
 - **Base**: Latest linuxserver/code-server image
 - **Claude Code**: Anthropic's AI coding assistant (native installer with auto-updates)
-- **Claude Code UI**: Web-based mobile/remote interface for Claude Code sessions (port 3001)
 - **OpenAI Codex**: OpenAI's AI coding assistant (works with ChatGPT Plus/Pro/Team)
 - **Google Gemini CLI**: Google's AI coding assistant with 1M token context window
 - **Agent-OS**: Mobile-first web UI for managing multiple AI coding sessions (port 3011)
@@ -47,8 +46,7 @@ docker-compose up -d
 ```
 
 4. Access code-server at `http://localhost:8443`
-5. Access Claude Code UI at `http://localhost:3001`
-6. Access Agent-OS at `http://localhost:3011`
+5. Access Agent-OS at `http://localhost:3011`
 
 ### Using Docker Run
 
@@ -59,7 +57,6 @@ docker run -d \
   -e PGID=1000 \
   -e TZ=Etc/UTC \
   -p 8443:8443 \
-  -p 3001:3001 \
   -p 3011:3011 \
   -v /path/to/config:/config \
   -v /path/to/workspace:/config/workspace \
@@ -96,7 +93,6 @@ id $USER
 | Port | Service |
 |------|---------|
 | 8443 | code-server (VS Code in browser) |
-| 3001 | Claude Code UI (mobile/remote web interface) |
 | 3011 | Agent-OS (mobile-first AI session manager) |
 
 ## Volume Mounts
@@ -120,14 +116,6 @@ claude setup-token
 # Start using Claude Code
 claude
 ```
-
-### Claude Code UI (Mobile/Remote Access)
-
-Claude Code UI starts automatically on port 3001 and provides a web interface for managing Claude Code sessions from any device, including mobile.
-
-- Access at `http://your-server:3001`
-- Add to home screen on iOS/Android for app-like experience
-- Includes interactive chat, file browser, git controls, and xterm.js terminal
 
 ### OpenAI Codex
 
@@ -218,7 +206,6 @@ The GitHub workflow automatically:
 ## Security Considerations
 
 - Docker socket is mounted read-only by default
-- Claude Code UI tools are disabled by default (enable in settings)
 - Use strong passwords for code-server authentication
 
 ## Troubleshooting
@@ -240,5 +227,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - [LinuxServer.io](https://linuxserver.io/) for the excellent base image
 - [Anthropic](https://anthropic.com/) for Claude Code
-- [Siteboon](https://github.com/siteboon/claudecodeui) for Claude Code UI
 - [saadnvd1](https://github.com/saadnvd1/agent-os) for the original Agent-OS (forked as [@elabx-org/agent-os](https://github.com/elabx-org/agent-os))
