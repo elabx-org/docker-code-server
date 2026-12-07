@@ -85,9 +85,6 @@ if [ ! -x /config/.npm-global/bin/codex ]; then
     fi
 fi
 
-# Claude Code UI is built from source at /opt/claude-code-ui during image build
-# It runs as an s6 longrun service (svc-claude-code-ui) on port 3001
-
 # Install Google Gemini CLI if not already functional
 if [ ! -x /config/.npm-global/bin/gemini ]; then
     echo "Installing Google Gemini CLI to /config/.npm-global for auto-updates..."
@@ -169,12 +166,6 @@ if command -v gemini >/dev/null 2>&1; then
     echo "  - Option 2: Use API key - set GOOGLE_API_KEY environment variable"
 else
     echo "Warning: Google Gemini CLI not found"
-fi
-
-# Check if Claude Code UI is available
-if [ -f /opt/claude-code-ui/server/index.js ]; then
-    CCUI_VERSION=$(node -e "console.log(require('/opt/claude-code-ui/package.json').version)" 2>/dev/null)
-    echo "Claude Code UI v${CCUI_VERSION} is built-in (runs as s6 service on port 3001)"
 fi
 
 # Check if OpenAI Python package is available

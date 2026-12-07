@@ -40,7 +40,6 @@ The container uses LinuxServer.io's s6-overlay init system. The initialization c
 Base image services (init-adduser, init-config, init-mods-end)
   └─> init-claude-code-config  (root, oneshot)
         └─> svc-claude-code-startup  (user abc, oneshot)
-        └─> svc-claude-code-ui  (user abc, longrun, port 3001)
         └─> svc-agent-os  (user abc, longrun, port 3011)
 ```
 
@@ -58,12 +57,7 @@ Base image services (init-adduser, init-config, init-mods-end)
 - Installs VS Code extensions and GitHub Copilot
 - Sets `BROWSER=/usr/local/bin/browser-helper` for OAuth flows
 
-**3. svc-claude-code-ui** — `root/etc/s6-overlay/s6-rc.d/svc-claude-code-ui/run`
-- Runs as **user `abc`**, longrun service
-- Serves Claude Code UI web interface on port 3001
-- Built from source at image build time
-
-**4. svc-agent-os** — `root/etc/s6-overlay/s6-rc.d/svc-agent-os/run`
+**3. svc-agent-os** — `root/etc/s6-overlay/s6-rc.d/svc-agent-os/run`
 - Runs as **user `abc`**, longrun service
 - Serves Agent-OS mobile-first web UI on port 3011
 - Uses `@elabx-org/agent-os` fork from GitHub Packages (container fixes baked in)
@@ -75,7 +69,6 @@ In `Dockerfile:61-64`, services are registered using `touch`:
 ```dockerfile
 RUN touch /etc/s6-overlay/s6-rc.d/user/contents.d/init-claude-code-config && \
     touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-claude-code-startup && \
-    touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-claude-code-ui && \
     touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-agent-os
 ```
 **Never copy a complete `user/contents.d/` directory** — this would overwrite base image services and break PUID/PGID handling. Always use `touch` to add services alongside existing ones.
@@ -118,7 +111,6 @@ npm packages: `@elabx-org/agent-os` (GitHub Packages), `@openai/codex`, `@google
 | `root/usr/local/bin/browser-helper` | OAuth URL converter for containerized env |
 | `root/etc/s6-overlay/s6-rc.d/init-claude-code-config/run` | Root init (dirs, permissions, docker group) |
 | `root/etc/s6-overlay/s6-rc.d/svc-claude-code-startup/run` | User init (calls startup.sh) |
-| `root/etc/s6-overlay/s6-rc.d/svc-claude-code-ui/run` | Claude Code UI service (port 3001) |
 | `root/etc/s6-overlay/s6-rc.d/svc-agent-os/run` | Agent-OS service (port 3011) |
 | `.github/workflows/build.yml` | CI/CD: build + push to GHCR |
 | `.claude/settings.local.json` | Pre-approved Claude Code permissions |
